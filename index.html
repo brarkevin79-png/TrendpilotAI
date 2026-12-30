@@ -37,9 +37,11 @@ function generateVideo(){
  const script=document.getElementById('videoScript').value||'';
  const c=document.getElementById('vcanvas'),x=c.getContext('2d');
  const stream=c.captureStream(30);let rec;
- try{rec=new MediaRecorder(stream,{mimeType:'video/webm'})}catch(e){document.getElementById('genmsg').textContent='Video generation not supported in this browser — try Chrome.';return}
+ const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ if(!mime){document.getElementById('genmsg').textContent='Video generation not supported in this browser — try Chrome.';return}
+ rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});
  const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='trendpilot-video.webm';a.click();document.getElementById('genmsg').textContent='✅ Video generated and downloaded!'};
+ rec.onstop=()=>{const a=document.createElement('a');const ext=mime.includes('mp4')?'mp4':'webm';a.href=URL.createObjectURL(new Blob(chunks,{type:mime}));a.download='trendpilot-video.'+ext;a.click();document.getElementById('genmsg').textContent='✅ Video generated and downloaded!'};
  const lines=(title+'\n\n'+script).split('\n').filter(Boolean);
  const start=Date.now(),dur=Math.max(6000,lines.length*2500);
  function wrap(text,y,size){x.font='bold '+size+'px system-ui';const words=text.split(' ');let line='';for(const w of words){if(x.measureText(line+w).width>460){x.fillText(line,270,y);y+=size+14;line=''}line+=w+' '}x.fillText(line,270,y);return y}
@@ -52,6 +54,6 @@ function generateVideo(){
   x.fillStyle='#ffffff55';x.fillRect(40,930,460*p,6);
   if(t<dur)requestAnimationFrame(frame);else rec.stop()}
  document.getElementById('genmsg').textContent='🎬 Generating your video...';
- rec.start();frame();
+ frame();rec.start(200);
 }
 </script></body></html>
