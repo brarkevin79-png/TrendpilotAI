@@ -1,39 +1,73 @@
-# Base44 App — TanStack Start
+# TrendPilot AI
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+A dark-premium SaaS starter for trend discovery, AI-assisted short-form video creation, approval-first social publishing and analytics.
 
-## What is in the starter
+## Included in this starter
 
-| Route | File |
-| --- | --- |
-| `/` | `src/routes/index.jsx` — a placeholder home page, replaced by the app's own |
+- Next.js App Router + TypeScript + Tailwind dashboard
+- Responsive landing page and creator workspace
+- Working AI script-generation endpoint (requires an OpenAI API key)
+- Demo trend endpoint, explicitly labelled as sample data
+- Supabase PostgreSQL schema with user-scoped RLS policies
+- Planned integration boundaries for stock footage, AI video providers, Instagram, YouTube and Stripe
+
+> This repository is a runnable foundation, not a fully integrated production service. Social OAuth, live trend data, video rendering/provider calls, scheduled background jobs and Stripe checkout still require provider credentials and implementation. No fake publishing or analytics is presented as real.
+
+## Requirements
+
+- Node.js 20.9+
+- npm
+- Supabase project (for persistence/auth in the next implementation phase)
+- OpenAI API key (for script generation)
 
 ## Run locally
 
 ```bash
-npm ci
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + app together
+npm install
+cp .env.example .env.local
+# Add OPENAI_API_KEY to .env.local
+npm run dev
 ```
 
-## Build and publish
+Open http://localhost:3000. The dashboard is at `/dashboard`.
 
-```bash
-npm run build         # -> dist/client (assets) + dist/server (the Worker)
-base44 deploy         # or publish from the Base44 builder
+## Supabase setup
+
+1. Create a Supabase project.
+2. Open SQL Editor and run `supabase/migrations/0001_initial.sql`.
+3. Copy project URL and anon key into `.env.local`.
+4. Configure authentication redirect URLs before enabling sign-in flows.
+
+The schema includes row-level security. Never expose the service-role key in browser code. Token encryption and secure OAuth token storage must be implemented before storing provider tokens in production.
+
+## AI script generation
+
+`POST /api/scripts` accepts:
+
+```json
+{"topic":"AI productivity tools","niche":"Technology","duration":45}
 ```
 
-There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
+It returns `title`, `script`, `caption` and `hashtags`. The API validates input and returns a clear configuration error if `OPENAI_API_KEY` is missing.
 
-## How the pieces fit
+## Environment variables
 
-- **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
-- **Server functions** (in `src/lib/server-fns.js`, created with the first one) are RPCs created with `createServerFn`. `src/start.js` runs every one of them through `authMiddleware`, which sends the visitor's token along, so `context.getBase44()` returns a client acting as that visitor and entity access rules apply. `context.getBase44().asServiceRole` bypasses them, so use it only after authenticating the caller (`.middleware([requireUser])`) and checking they may access the records involved: server functions and server routes are public endpoints anyone can call with any input. See **Server Security** in `AGENTS.md`. Call it only in handlers that need Base44: it reads the platform headers, and a handler that never calls it works without them.
-- **Secrets** are read in server code with `import { secrets } from "base44:runtime"` → `secrets.get("NAME")`, inside a handler. Never `process.env`.
-- **Server routes** (`src/routes/api/*.js`) are raw HTTP endpoints for URLs something other than the app's own code requests (webhooks, downloads, feeds); the app's pages call server functions. Routes for callers without a Base44 login go under `src/routes/api/public-routes/`, the only prefix a Private app leaves open; one whose caller can prove itself (webhook, signed link) checks it with `verifyCaller` from `src/lib/auth-middleware.js`. `src/start.js` runs every request through `base44RequestMiddleware`, so their `server.handlers` receive the same `context.getBase44()` (`({ request, params, context }) => …`).
-- **Server-only code** lives in `*.server.js` files (TanStack refuses to bundle them for the browser).
-- **Auth** is resolved client-side after hydration (`useAuth()`); the server is anonymous on a document request, so give per-user pages `ssr: false`.
-- **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
-- **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
-- **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
+See `.env.example`. Only variables prefixed with `NEXT_PUBLIC_` should ever be exposed to the browser. Keep all provider secrets server-side.
+
+## Production checklist
+
+- Add Supabase SSR auth, middleware and server-side authorization to every user-data route.
+- Add encrypted OAuth token storage and refresh-token rotation.
+- Implement official Meta and YouTube OAuth flows and verify each platform's publishing eligibility/permissions.
+- Add background queue/workers for rendering and scheduled publishing; require approval before enqueueing publication.
+- Integrate licensed stock media and a selected AI video provider; persist job state and asset metadata.
+- Add Stripe Checkout, customer portal and signed webhook verification.
+- Add rate limiting, abuse controls, observability, tests, privacy/retention policies and billing usage enforcement.
+
+## Suggested next build sequence
+
+1. Authentication and protected workspace.
+2. Persist scripts, trends and projects in Supabase.
+3. Stock-video assembly and AI video provider adapter.
+4. Instagram/YouTube OAuth and approval-first publishing queue.
+5. Real analytics ingestion and Stripe billing.
