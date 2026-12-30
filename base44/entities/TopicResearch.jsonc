@@ -1,0 +1,147 @@
+{
+  "name": "TopicResearch",
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "string"
+    },
+    "topic_type": {
+      "type": "string",
+      "enum": [
+        "Life story",
+        "History",
+        "News",
+        "Explainer"
+      ],
+      "enumColors": [
+        "purple",
+        "yellow",
+        "blue",
+        "gray"
+      ]
+    },
+    "duration": {
+      "type": "number"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "key_facts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "key_people": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "angles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "caution_notes": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "Verified",
+        "Partly verified",
+        "Thin"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "script_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Script ready",
+        "In studio"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ],
+      "default": "Script ready"
+    },
+    "research_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "topic"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

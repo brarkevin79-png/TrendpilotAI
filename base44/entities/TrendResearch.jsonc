@@ -1,0 +1,138 @@
+{
+  "name": "TrendResearch",
+  "type": "object",
+  "properties": {
+    "niche": {
+      "type": "string"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "source_name": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "research_date": {
+      "type": "string"
+    },
+    "trend_direction": {
+      "type": "string",
+      "enum": [
+        "Rising",
+        "Steady",
+        "Declining"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "red"
+      ]
+    },
+    "popularity_metric": {
+      "type": "string"
+    },
+    "momentum_note": {
+      "type": "string"
+    },
+    "competition": {
+      "type": "string",
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "competition_note": {
+      "type": "string"
+    },
+    "seasonal_note": {
+      "type": "string"
+    },
+    "suggested_angle": {
+      "type": "string"
+    },
+    "opportunity_score": {
+      "type": "number"
+    },
+    "score_breakdown": {
+      "type": "string"
+    },
+    "data_type": {
+      "type": "string",
+      "enum": [
+        "Measured",
+        "Estimated",
+        "Mixed"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "blue"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "saved": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "topic"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

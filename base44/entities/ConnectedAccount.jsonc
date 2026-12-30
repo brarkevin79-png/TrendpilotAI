@@ -1,0 +1,113 @@
+{
+  "name": "ConnectedAccount",
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "enum": [
+        "YouTube",
+        "Instagram"
+      ],
+      "enumColors": [
+        "red",
+        "pink"
+      ]
+    },
+    "handle": {
+      "type": "string"
+    },
+    "channel_name": {
+      "type": "string"
+    },
+    "external_id": {
+      "type": "string"
+    },
+    "account_type": {
+      "type": "string",
+      "enum": [
+        "Live",
+        "Sandbox"
+      ],
+      "enumColors": [
+        "green",
+        "purple"
+      ],
+      "default": "Live"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Connected",
+        "Pending authorization",
+        "Needs re-auth",
+        "Error",
+        "Disconnected"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "yellow",
+        "red",
+        "gray"
+      ],
+      "default": "Pending authorization"
+    },
+    "followers": {
+      "type": "number"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "connected_at": {
+      "type": "string"
+    },
+    "last_sync": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "platform",
+    "handle"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

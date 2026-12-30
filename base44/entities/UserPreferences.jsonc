@@ -1,0 +1,155 @@
+{
+  "name": "UserPreferences",
+  "type": "object",
+  "properties": {
+    "niche": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "video_length": {
+      "type": "string",
+      "enum": [
+        "15",
+        "30",
+        "45",
+        "60"
+      ]
+    },
+    "video_style": {
+      "type": "string",
+      "enum": [
+        "Faceless documentary",
+        "Kinetic typography",
+        "Stock footage montage",
+        "AI visuals",
+        "Screen recording"
+      ]
+    },
+    "voiceover": {
+      "type": "string",
+      "enum": [
+        "AI narration",
+        "No voiceover"
+      ]
+    },
+    "voice": {
+      "type": "string",
+      "enum": [
+        "river",
+        "honey",
+        "sunny",
+        "storm",
+        "spark"
+      ]
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "Educational",
+        "Entertaining",
+        "Storytelling",
+        "Motivational",
+        "Professional",
+        "Conversational"
+      ]
+    },
+    "posting_frequency": {
+      "type": "string",
+      "enum": [
+        "Daily",
+        "3x per week",
+        "Weekly",
+        "2x per month"
+      ]
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "brand_color": {
+      "type": "string"
+    },
+    "logo_url": {
+      "type": "string"
+    },
+    "cover_image_uri": {
+      "type": "string"
+    },
+    "watermark": {
+      "type": "boolean"
+    },
+    "auto_publish": {
+      "type": "boolean"
+    },
+    "auto_trends": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_trend_refresh": {
+      "type": "string"
+    },
+    "daily_limit": {
+      "type": "number"
+    },
+    "weekly_limit": {
+      "type": "number"
+    },
+    "onboarding_complete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "niche"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

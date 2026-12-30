@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6 * * *",
+      "one_time_date": null,
+      "timezone": "America/Regina",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Pulls live trend research for every creator's chosen niche each morning so the trend radar is current before they plan videos.",
+  "name": "Daily trend refresh",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_trend_refresh",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "refresh_trends": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/trends-refresh",
+            "method": "POST"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Refresh trends for every niche",
+            "description": "Live web research per creator"
+          }
+        }
+      }
+    ]
+  }
+}
